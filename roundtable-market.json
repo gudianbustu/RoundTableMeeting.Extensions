@@ -1,0 +1,115 @@
+{
+  "name": "圆桌游戏",
+  "description": "",
+  "plugins": [
+    {
+      "id": "gomoku",
+      "name": "五子棋",
+      "description": "",
+      "version": "0.0.1",
+      "tags": [
+        "棋类"
+      ],
+      "sdkVersion": "0.1.0",
+      "release": "gomoku-v0.0.1",
+      "packages": [
+        {
+          "platform": "win-x64",
+          "asset": "gomoku-0.0.1-win-x64.zip",
+          "sha256": "3d6f49c42fbe905991eab6b81d94c3981d81712f64215d80bc230d116b1c165d",
+          "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHffQU2WbDFOEieQA0Bb86y0pTudiJolVjdU/XLmzETEahzHiO39KBM6eblh+njGmAFpshcPlTyAuX7HofFR2w==",
+          "signature": "5D8BHiZ5R5+SImmStPGAbD2O8v/Fa8hL64kCqzuPhDlR6qhECZ3iUsPK+F3dkBa0Epalwk4tDtUDBHl+9Gbyog=="
+        },
+        {
+          "platform": "linux-x64",
+          "asset": "gomoku-0.0.1-linux-x64.zip",
+          "sha256": "32bba63c89eaead2f3d663ae60aea34eb29b69c163674d85b2af24137eb65906",
+          "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHffQU2WbDFOEieQA0Bb86y0pTudiJolVjdU/XLmzETEahzHiO39KBM6eblh+njGmAFpshcPlTyAuX7HofFR2w==",
+          "signature": "uikOsrb2d5txkBCTZ6xkU97JYwUyqaor/ths0iWM3QHdAqxGLKhl+d8opW775bS9UFn13gkthtsCB8io/9m5hg=="
+        }
+      ]
+    },
+    {
+      "id": "xiangqi",
+      "name": "中国象棋",
+      "description": "",
+      "version": "0.0.1",
+      "tags": [
+        "棋类"
+      ],
+      "sdkVersion": "0.1.0",
+      "release": "xiangqi-v0.0.1",
+      "packages": [
+        {
+          "platform": "win-x64",
+          "asset": "xiangqi-0.0.1-win-x64.zip",
+          "sha256": "b5bfce56812f7eb6286ff5d0b2e0715c98a4fd9c91a0642ad93bdc2f53f4dbfb",
+          "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHffQU2WbDFOEieQA0Bb86y0pTudiJolVjdU/XLmzETEahzHiO39KBM6eblh+njGmAFpshcPlTyAuX7HofFR2w==",
+          "signature": "aq8UKqv6orOxrLPi0Vc6Zx54uLW31ejtvnsQJ5ttkggRlXkrliExBve5ROaHyKA//xrh6OrhU5m9ayQw4+b2cA=="
+        },
+        {
+          "platform": "linux-x64",
+          "asset": "xiangqi-0.0.1-linux-x64.zip",
+          "sha256": "f46983787e7c489dec43e64705ec8d421b57bdd4334bcbfb99e21da7fb19d442",
+          "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHffQU2WbDFOEieQA0Bb86y0pTudiJolVjdU/XLmzETEahzHiO39KBM6eblh+njGmAFpshcPlTyAuX7HofFR2w==",
+          "signature": "9lBeaF3B9hGDxrSmD6Nh4JLuK8sKeDk7IxtrPe23S2ENSpx1V+wfRgpE0zhCJCX2sJwKevNEbjMYMk2G7gT63Q=="
+        }
+      ]
+    },
+    {
+      "id": "soup",
+      "name": "海龟汤",
+      "description": "",
+      "version": "0.0.1",
+      "tags": [
+        "推理"
+      ],
+      "sdkVersion": "0.1.0",
+      "release": "soup-v0.0.1",
+      "packages": [
+        {
+          "platform": "win-x64",
+          "asset": "soup-0.0.1-win-x64.zip",
+          "sha256": "731b8151be842400f897e33d49e6c2398d764d0d8781d1d4342b47123b4be327",
+          "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHffQU2WbDFOEieQA0Bb86y0pTudiJolVjdU/XLmzETEahzHiO39KBM6eblh+njGmAFpshcPlTyAuX7HofFR2w==",
+          "signature": "ZnbMtMC/odCxOF0Et53m2s52mqoFwkBSiG7ECIDvT84LcA1B4VJKjMc6L4YWZAB1naAesCfNobKo2ztIF2iBBQ=="
+        },
+        {
+          "platform": "linux-x64",
+          "asset": "soup-0.0.1-linux-x64.zip",
+          "sha256": "8e8bdc7d77b115764f4ddca4f2ee5ef3d618a6a080756cf22a545d2cd336e2cf",
+          "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHffQU2WbDFOEieQA0Bb86y0pTudiJolVjdU/XLmzETEahzHiO39KBM6eblh+njGmAFpshcPlTyAuX7HofFR2w==",
+          "signature": "vSEhUNrl6VQQdM/DjdXHrTWodkH/yNldxJBdQLeQ4q82JbDZGDkm/xJGYiSAlnlO5yyQHXoa4KnyBylmLmO4hA=="
+        }
+      ]
+    },
+    {
+      "id": "doudizhu",
+      "name": "斗地主",
+      "description": "",
+      "version": "0.0.1",
+      "tags": [
+        "游戏",
+        "桌游"
+      ],
+      "sdkVersion": "0.1.0",
+      "release": "doudizhu-v0.0.1",
+      "packages": [
+        {
+          "platform": "win-x64",
+          "asset": "doudizhu-0.0.1-win-x64.zip",
+          "sha256": "1d730ce691f9cf8dd7d1190dd97fe6d679f77f955da0f9fbb015fe726a1cbd80",
+          "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHffQU2WbDFOEieQA0Bb86y0pTudiJolVjdU/XLmzETEahzHiO39KBM6eblh+njGmAFpshcPlTyAuX7HofFR2w==",
+          "signature": "aYngWlMpZBxyye5JPbSsaIL9vNlrNUDgvHf3RG31IO9GqPQO34RE8SbE+VnZ0Vmym6WzbOMqKzY+8VQy7CcUkg=="
+        },
+        {
+          "platform": "linux-x64",
+          "asset": "doudizhu-0.0.1-linux-x64.zip",
+          "sha256": "0d07ace143ccfbff10b16546e11a84867ea7d46aa145b14f5e043a9db74b5572",
+          "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHffQU2WbDFOEieQA0Bb86y0pTudiJolVjdU/XLmzETEahzHiO39KBM6eblh+njGmAFpshcPlTyAuX7HofFR2w==",
+          "signature": "62VDqDr8iKAZfwbE4RRC7RrlwS/JH/1cjvwoE2Zx7OaCGl+xYtYuRPLJYnAoNSFCkkOb04IYZFJwfvNtlwgJZg=="
+        }
+      ]
+    }
+  ]
+}
