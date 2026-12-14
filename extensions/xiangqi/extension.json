@@ -1,0 +1,8 @@
+{
+  "id": "xiangqi",
+  "name": "中国象棋",
+  "version": "0.0.1",
+  "tags": ["棋类"],
+  "client": { "entry": "client/index.js" },
+  "server": { "entry": "server/Xiangqi.Extension.dll" }
+}

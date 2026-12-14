@@ -1,0 +1,32 @@
+name: 校验圆桌场景插件发行包
+
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: 默认分支已发布的场景 ID，例如 gomoku
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.20.0
+      - run: corepack pnpm@11.24.0 install --frozen-lockfile --ignore-scripts
+      - name: 校验默认分支目录签名及同仓库 Release 附件
+        env:
+          PLUGIN: ${{ inputs.plugin }}
+        run: dotnet node_modules/@roundtable/scene-kit/market/MarketPack.dll verify-github "$GITHUB_REPOSITORY" "$PLUGIN"

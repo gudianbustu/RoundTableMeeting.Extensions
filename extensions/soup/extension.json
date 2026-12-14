@@ -1,0 +1,8 @@
+{
+  "id": "soup",
+  "name": "海龟汤",
+  "version": "0.0.1",
+  "tags": ["推理"],
+  "client": { "entry": "client/index.js" },
+  "server": { "entry": "server/Soup.Extension.dll" }
+}

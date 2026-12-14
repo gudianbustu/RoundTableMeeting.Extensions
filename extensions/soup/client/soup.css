@@ -1,0 +1,85 @@
+.soup-shell {height:100%;overflow:auto;background:var(--rt-page);color:var(--rt-text)}
+.soup {max-width:1204px;margin:auto;padding:24px clamp(14px,3vw,42px);font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+.soup * {box-sizing:border-box;min-width:0}
+.soup fieldset {border:0;padding:0;margin:0}
+.soup .bar,.soup .line,.soup .clue {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.soup i {margin-left:auto}
+.soup h1,.soup h3 {font:bold 32px SimSun,serif;letter-spacing:3px;margin:0}
+.soup h2 {font-size:17px;margin:0}
+.soup h3 {font-size:36px;margin:12px 0}
+.soup article h3 {color:#fff6de}
+.soup p {white-space:pre-wrap;line-height:1.9;margin:12px 0}
+.soup article small {color:#f2cf87}
+.soup h4 {color:var(--rt-secondary)}
+.soup small,.soup .muted {color:var(--rt-secondary);font-size:13px}
+.soup button,.soup input,.soup textarea,.soup select,.soup summary {
+  background:var(--rt-subtle);color:inherit;border:1px solid var(--rt-border);border-radius:8px;
+  font:inherit;padding:7px 12px;cursor:pointer
+}
+.soup button:hover:not(:disabled),.soup button[aria-pressed=true] {border-color:var(--rt-primary);color:var(--rt-primary)}
+.soup button:disabled {opacity:.5;cursor:default}
+.soup button.primary {background:var(--rt-primary);color:var(--rt-page);font-weight:650}
+.soup button.primary:hover:not(:disabled) {background:var(--rt-hover);color:var(--rt-page)}
+.soup input,.soup textarea {display:block;width:100%;background:var(--rt-surface);cursor:text;resize:vertical;flex:1 1 140px}
+.soup label {display:block;margin:16px 0}
+.soup label textarea {min-height:90px}
+.soup mark,.soup .avatar {border-radius:6px;padding:4px 10px;color:var(--rt-success);background:color-mix(in srgb,var(--rt-success) 11%,var(--rt-surface));font-size:13px}
+.soup .avatar {border-radius:50%;background:var(--rt-subtle);color:var(--rt-primary)}
+.soup [data-answer="否"],.soup [role=alert] {color:var(--rt-danger)}
+.soup mark[data-answer="否"] {background:color-mix(in srgb,var(--rt-danger) 10%,var(--rt-surface))}
+.soup mark:not([data-answer]),.soup mark[data-answer="无关"],.soup mark[data-answer="改问"] {background:var(--rt-subtle);color:var(--rt-secondary)}
+.soup h4[data-answer="是"] {color:var(--rt-success)}
+.soup article,.soup section {border:1px solid var(--rt-border);border-radius:15px;background:var(--rt-surface);padding:20px 22px}
+.soup article {color:#f6f9fb;margin:20px 0;min-height:184px;padding:24px 32px;background-size:cover;background-position:center}
+.soup article p {font-size:16px;max-width:58%;margin:0;text-shadow:0 1px 3px #081620}
+.soup article small {letter-spacing:3px}
+.soup .columns {display:grid;grid-template-columns:minmax(0,2.1fr) minmax(290px,1fr);gap:18px}
+.soup .history {overflow:auto;min-height:140px;max-height:38vh;margin:12px 0}
+.soup .line {border-bottom:1px solid var(--rt-border);min-height:58px;padding:10px 0}
+.soup .line span,.soup .clue span {flex:1;white-space:pre-wrap}
+.soup .line small {max-width:6em}
+.soup .records {display:flex;flex-direction:column}
+.soup .composer {margin-top:auto}
+.soup .composer .bar,.soup .result .bar,.soup .result button,.soup details {margin-top:10px}
+.soup .clue {width:100%;padding:10px 12px;text-align:left;border-radius:8px;background:var(--rt-subtle);margin-bottom:9px;font-size:14px}
+.soup .pending,.soup .solve {background:var(--rt-subtle);border:1px dashed var(--rt-accent)}
+.soup .solve {width:100%;margin-top:18px;border-style:solid;color:var(--rt-primary)}
+.soup .result {margin-bottom:18px}
+.soup .rules {position:relative;margin:0}
+.soup .rules p {position:absolute;border:1px solid var(--rt-border);right:0;width:min(340px,75vw);background:var(--rt-surface);z-index:3;padding:18px;border-radius:10px;box-shadow:0 10px 40px #0006}
+.soup .tabs {display:none}
+@media(min-width:900px) {
+  .soup-shell:has(.scene-member-overlay .workspace-right-panel.is-open) {padding-right:var(--scene-sidebar-width,330px)}
+}
+.soup-shell .workspace-right-panel-view:has(.scoped-chat) {height:100%;min-height:0}
+.soup-shell .scoped-chat .message-timeline-scroll {overflow-y:auto}
+@media(max-width:800px) {
+  .soup .columns {grid-template-columns:1fr}
+  .soup .tabs {display:flex;margin-bottom:10px}
+  .soup .questions .clueboard,.soup .clues .records,.soup .avatar {display:none}
+  .soup article {background-position:right;padding:20px;box-shadow:inset 0 0 0 100vmax #07192999}
+  .soup article p {max-width:none}
+  .soup h1,.soup h3 {font-size:26px}
+  .soup section {padding:14px}
+  .soup .bar,.soup .line {gap:6px}
+  .soup button,.soup summary,.soup select {font-size:13px;padding:6px 9px}
+  .soup .line span {flex-basis:48%}
+}
+
+@media(min-width:801px) {
+  .soup .records .mode {display:none}
+  .soup .records .composer:has(textarea[rows="3"]) .mode {display:inline-block}
+  .soup .clueboard {max-height:max(380px,calc(100vh - 304px));overflow:auto}
+  .soup .history {max-height:max(140px,calc(100vh - 485px))}
+}
+@media(min-width:801px) and (max-height:800px) {
+  .soup {padding:12px 26px}
+  .soup article {margin:12px 0;min-height:138px;padding:12px 22px}
+  .soup article p {font-size:15px;line-height:1.6;max-width:63%}
+  .soup h3 {margin:4px 0;font-size:29px}
+  .soup section {padding:12px 16px}
+  .soup h4 {margin:10px 0}
+  .soup .clueboard {max-height:max(340px,calc(100vh - 246px))}
+  .soup .history {max-height:max(110px,calc(100vh - 425px))}
+  .soup .line {min-height:46px}
+}

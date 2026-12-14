@@ -1,0 +1,8 @@
+{
+  "id": "gomoku",
+  "name": "五子棋",
+  "version": "0.0.1",
+  "tags": ["棋类"],
+  "client": { "entry": "client/index.js" },
+  "server": { "entry": "server/Gomoku.Extension.dll" }
+}

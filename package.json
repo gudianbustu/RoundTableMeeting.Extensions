@@ -1,0 +1,13 @@
+{
+  "name": "roundtable-extensions",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@roundtable/scene-kit": "file:vendor/roundtable-scene-kit-0.1.0.tgz",
+    "@playwright/test": "1.65.1",
+    "vite": "8.2.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "packageManager": "pnpm@11.24.0"
+}
