@@ -1,0 +1,15 @@
+{
+  "id": "moonharbor",
+  "name": "月港调度室",
+  "version": "0.1.0",
+  "tags": [],
+  "client": {
+    "entry": "client/index.js"
+  },
+  "server": {
+    "entry": "server/Moonharbor.dll"
+  },
+  "reminder": {
+    "entry": "client/reminder.js"
+  }
+}

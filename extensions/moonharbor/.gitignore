@@ -1,0 +1,7 @@
+dist/
+data/
+server/bin/
+server/obj/
+tests/**/bin/
+tests/**/obj/
+!sdk/*.nupkg

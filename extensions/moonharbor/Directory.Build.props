@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <RestoreSources Condition="'$(RestoreSources)' == ''">$(MSBuildThisFileDirectory)sdk</RestoreSources>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)server/obj/packages</RestorePackagesPath>
+    <RestoreFallbackFolders>clear</RestoreFallbackFolders>
+    <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
+  </PropertyGroup>
+</Project>

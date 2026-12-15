@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../server/Moonharbor.csproj" />
+    <!-- 测试进程没有宿主提供运行时程序集，直接引用随包 SDK。 -->
+    <PackageReference Include="RoundTableMeeting.Scene.Sdk" Version="[0.1.0]" />
+  </ItemGroup>
+</Project>
