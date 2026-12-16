@@ -1,6 +1,10 @@
 # RoundTableMeeting.Extensions 游戏市场
 
-一个 013 市场，四款独立发行的游戏。每个插件的版本来自对应的 extension.json。站点、默认会议、计数器、宿主插件和 SDK 在 RoundTableMeeting 维护。此目录不要求相邻主仓、已配置的远端或主仓 node_modules。
+本仓库维护 013 插件市场。当前上架的四款游戏见下表，发行版本以 [市场目录](roundtable-market.json) 为准。月港调度室（`moonharbor`）是自动发行范围内的第五项，尚未上架。它的源码开发版本 `0.1.0` 不构成自动发行版本的下限。
+
+自动发行沿 `master` 第一父链寻找最近的规范基线标签 `v主.次`，以基线至事件提交的距离作为补丁号。例如 `v2.2` 当点为 `2.2.0`，之后第四次提交为 `2.2.4`。没有基线时从根提交 `0.0.1` 起计。构建只在临时副本的 `extension.json` 中写入发行版本，不回写源码开发版本。手工发行不得占用自动计数版本。
+
+站点、默认会议、计数器、宿主插件和 SDK 在 RoundTableMeeting 维护。单独构建游戏无需相邻主仓。四款游戏的本地市场打包和相关测试需要先从相邻主仓构建指定版本的 MarketPack。
 
 | ID | 设计与测试 | 类型 |
 | --- | --- | --- |
@@ -20,41 +24,35 @@ $games = 'gomoku','xiangqi','soup','doudizhu'
 foreach ($id in $games) {
     & "./extensions/$id/build.ps1" -Test -Platform win-x64
 }
+$hostRepo = "../RoundTableMeeting"
+$hostCommit = "678b4316e2cfadd228bb8b5a40168fc1f15025f1"
+if ((git -C $hostRepo rev-parse HEAD) -ne $hostCommit) { throw "请使用指定提交的干净主站副本" }
+dotnet build "$hostRepo/sdk/market/pack" -c Release
+if ($LASTEXITCODE -ne 0) { throw "MarketPack 构建失败" }
 node --test extensions/gomoku/tests/lifecycle.mjs sdk/market/build-official.test.mjs
 ~~~
 
-每个 build.ps1 可单独运行，输出到 .local/build/<平台>/<ID>。省略平台时使用 all，仅用于开发。测试签名只在临时目录中生成。使用干净站点成品的副本进行本地联验，解压后把匹配平台的游戏成品目录复制到其 extensions 下，或使用下文离线组装的输出。不要传入正在运行的站点或真实数据。下列路径指向包含 RoundTableMeeting.dll 和 wwwroot 的目录。
+每个 build.ps1 可单独运行，输出到 .local/build/<平台>/<ID>。省略平台时使用 all，仅用于开发。使用干净站点成品的副本进行本地联验，解压后把匹配平台的游戏成品目录复制到其 extensions 下。下列命令用 `.local/offline` 表示该站点副本。不要传入正在运行的站点或真实数据。下列路径指向包含 RoundTableMeeting.dll 和 wwwroot 的目录。
 
 ~~~powershell
 foreach ($id in $games) { node "./extensions/$id/tests/installed.mjs" .local/offline }
 node extensions/gomoku/tests/room-chat.mjs .local/offline
 ~~~
 
-## 作者本地签名与同仓发行
+## 市场打包与同仓发行
 
-首次发行前不放占位目录。确定公开 GitHub 仓库、默认分支、受信任作者及源码版本后，首次用 014 工具 @roundtablemeeting/dev 的 roundtable-dev keygen 在工作区和 Git 仓库之外生成 P-256 密钥。妥善保管私钥，通过独立渠道公布公钥指纹，整个市场共用同一作者。示例中的变量由作者提供，$fingerprint 为独立核对的 64 位小写十六进制 SHA-256。严禁将私钥、测试目录或测试签名提交到仓库或传给 CI。
+[市场交接说明](sdk/market/README.md)列出版本、校验和失败恢复规则。根目录采用无签名格式，保留原四款的版本和双平台附件摘要。master 的有效源码变更及规范基线推送经独立验包后自动发行。仅调整目录、流水线或文档不会发版。手动工作流只校验已发布的附件。
 
-首次指定 all。单项升级时先同步默认分支，递增目标版本，把 $id 改为该游戏 ID，使用新的空输出目录。脚本以根目录完整快照为起点，按相同 ID 和版本合并 win-x64 与 linux-x64 附件。构建中断时丢弃候选目录重新构建。
-
-~~~powershell
-$id = 'all'
-$base = if (Test-Path roundtable-market.json) { (Get-FileHash roundtable-market.json).Hash.ToLowerInvariant() } else { 'new' }
-$out = '.local/candidate'
-./sdk/market/build-official.ps1 -Id $id -Key $key -Output $out
-$tool = 'node_modules/@roundtable/scene-kit/market/MarketPack.dll'
-$changed = if ($id -eq 'all') { $games } else { @($id) }
-foreach ($game in $changed) { dotnet $tool verify $out $game }
-~~~
-
-逐项审阅候选目录及附件。只在确定发布后，在该市场仓库的 GitHub Releases 中为每个变更游戏创建与 release 字段一致的标签（ID-v版本），指向对应源码提交，仅上传该条目列出的全部原始 ZIP。不要复用旧标签或替换已发布附件。确认同仓附件可下载后在本地运行以下命令，校验快照、版本、指纹、签名和附件，再写入唯一根目录文件。原目录发生变化或单项更新改写其他条目时会拒绝，重新同步并构建。审阅差异后按仓库协作流程将 roundtable-market.json 更新到默认分支。
+本地打包前，按上文命令安装依赖并从指定的干净主站副本构建 MarketPack。不要使用 vendor 归档中的旧校验器。手动工具仅处理表中四款游戏，不能覆盖月港。以下示例要求本地五子棋清单版本高于已上架版本，输出路径须为新目录。
 
 ~~~powershell
-node sdk/market/accept.mjs $out $id $fingerprint $base
+./sdk/market/build-official.ps1 -Id gomoku -Output .local/candidate
+dotnet ../RoundTableMeeting/sdk/market/pack/bin/Release/net10.0/MarketPack.dll verify .local/candidate gomoku
 ~~~
-
-默认分支生效后，对各变更 ID 运行只读工作流「校验圆桌场景插件发行包」，或运行 dotnet $tool verify-github $ownerAndRepo $game，核验默认分支和同源 Releases。站点管理员添加此仓库并核对指纹，按实际运行平台批准版本及摘要。市场安装使用独立进程。
 
 ## 离线组装
+
+旧版 `assemble.ps1` 依赖签名材料，不能直接使用当前无签名市场目录。当前市场打包、测试和发行均无需运行该脚本。以下命令仅供持有旧版签名材料的独立组装场景参考。
 
 只使用已审定的站点发布 ZIP（明确 win-x64 或 linux-x64）、完整市场快照和同仓 Releases 中该平台的四个签名附件。把目录文件和附件放在同一目录。独立取得并核对站点及目录 SHA-256、各游戏固定版本和可信作者指纹，禁止从待验证输入自行推导可信值。目录摘要锁定全部游戏版本和附件摘要。
 

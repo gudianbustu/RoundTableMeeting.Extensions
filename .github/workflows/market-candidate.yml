@@ -1,0 +1,190 @@
+name: 插件市场自动发行
+on:
+  push:
+    branches: [master]
+    tags: ['v*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    if: ${{ github.event_name == 'push' && github.repository == 'gudianbustu/RoundTableMeeting.Extensions' && github.repository_id == '1495963388' && github.event.repository.default_branch == 'master' && !github.event.deleted && !github.event.forced && (github.ref == 'refs/heads/master' || (github.event.created && startsWith(github.ref, 'refs/tags/v'))) }}
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.plan.outputs.ready }}
+      index_source: ${{ steps.plan.outputs.index_source }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: refs/heads/master
+          sparse-checkout: sdk/market
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.20.0
+          package-manager-cache: false
+      - id: plan
+        run: node sdk/market/github.mjs gate
+
+  candidate:
+    needs: gate
+    if: ${{ needs.gate.outputs.ready == 'true' }}
+    outputs:
+      ready: ${{ steps.build.outputs.ready }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      receipt_hash: ${{ steps.build.outputs.receipt_hash }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: extensions
+          ref: ${{ needs.gate.outputs.index_source }}
+          sparse-checkout: sdk/market
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: source
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.20.0
+          package-manager-cache: false
+      - working-directory: source
+        run: corepack pnpm@11.24.0 install --frozen-lockfile --ignore-scripts
+      - id: build
+        working-directory: source
+        env:
+          INDEX_SOURCE: ${{ needs.gate.outputs.index_source }}
+        run: node ../extensions/sdk/market/candidate.mjs
+      - if: steps.build.outputs.ready == 'true'
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: market-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/market-candidate
+          if-no-files-found: error
+          include-hidden-files: true
+
+  review:
+    needs: [gate, candidate]
+    if: ${{ needs.gate.outputs.ready == 'true' && needs.candidate.outputs.ready == 'true' && needs.candidate.outputs.artifact_id != '' && needs.candidate.outputs.receipt_hash != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: extensions
+          ref: ${{ needs.gate.outputs.index_source }}
+          sparse-checkout: sdk/market
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          repository: gudianbustu/RoundTableMeeting
+          ref: 678b4316e2cfadd228bb8b5a40168fc1f15025f1
+          path: RoundTableMeeting
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.20.0
+          package-manager-cache: false
+      - run: dotnet build RoundTableMeeting/sdk/market/pack -c Release
+      - name: 核对候选标识与摘要
+        env:
+          ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
+          CANDIDATE_HASH: ${{ needs.candidate.outputs.receipt_hash }}
+          INDEX_SOURCE: ${{ needs.gate.outputs.index_source }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          assert.match(process.env.ARTIFACT_ID, /^[1-9][0-9]*$/)
+          assert.match(process.env.CANDIDATE_HASH, /^[a-f0-9]{64}$/)
+          assert.match(process.env.INDEX_SOURCE, /^[a-f0-9]{40}$/)
+          NODE
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.candidate.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/market-candidate
+      - name: 按主线和冻结目录独立验包
+        working-directory: extensions
+        env:
+          ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
+          CANDIDATE_HASH: ${{ needs.candidate.outputs.receipt_hash }}
+          INDEX_SOURCE: ${{ needs.gate.outputs.index_source }}
+        run: node sdk/market/github.mjs review
+
+  publish:
+    needs: [gate, candidate, review]
+    if: ${{ github.event_name == 'push' && github.repository == 'gudianbustu/RoundTableMeeting.Extensions' && github.repository_id == '1495963388' && github.event.repository.default_branch == 'master' && !github.event.deleted && !github.event.forced && (github.ref == 'refs/heads/master' || (github.event.created && startsWith(github.ref, 'refs/tags/v'))) && needs.gate.outputs.ready == 'true' && needs.candidate.outputs.ready == 'true' && needs.candidate.outputs.artifact_id != '' && needs.candidate.outputs.receipt_hash != '' && needs.review.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: market-${{ github.repository_id }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: extensions
+          ref: ${{ needs.gate.outputs.index_source }}
+          sparse-checkout: sdk/market
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          repository: gudianbustu/RoundTableMeeting
+          ref: 678b4316e2cfadd228bb8b5a40168fc1f15025f1
+          path: RoundTableMeeting
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.20.0
+          package-manager-cache: false
+      - run: dotnet build RoundTableMeeting/sdk/market/pack -c Release
+      - name: 核对候选标识与摘要
+        env:
+          ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
+          CANDIDATE_HASH: ${{ needs.candidate.outputs.receipt_hash }}
+          INDEX_SOURCE: ${{ needs.gate.outputs.index_source }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          assert.match(process.env.ARTIFACT_ID, /^[1-9][0-9]*$/)
+          assert.match(process.env.CANDIDATE_HASH, /^[a-f0-9]{64}$/)
+          assert.match(process.env.INDEX_SOURCE, /^[a-f0-9]{40}$/)
+          NODE
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.candidate.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/market-candidate
+      - name: 重新验包并条件更新市场目录
+        working-directory: extensions
+        env:
+          ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
+          CANDIDATE_HASH: ${{ needs.candidate.outputs.receipt_hash }}
+          INDEX_SOURCE: ${{ needs.gate.outputs.index_source }}
+          GH_TOKEN: ${{ github.token }}
+        run: node sdk/market/github.mjs publish
