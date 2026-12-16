@@ -34,7 +34,7 @@ export function eligible(record, receipt, plugins) {
     compare(old, version) < 0
 }
 
-function identity(remote, id, version) {
+export function identity(remote, id, version) {
   const { repo, releaseId, revision, source, tag } = remote
   const hashes = {}
   assert.equal(remote.assets.size, platforms.length, '附件不完整')
@@ -122,7 +122,7 @@ async function reconcile(store, receipt, checked) {
         if (!eligible(record, receipt, plugins)) continue
         pending = record.tag
         const remote = await store.read(repo, record.tag)
-        if (!formal(remote, repo, record.tag)) continue
+        assert(formal(remote, repo, record.tag), '已确认的托管发行已变化')
         assert(!seen.has(remote.releaseId), '重复托管身份')
         seen.add(remote.releaseId)
         assert(isDeepStrictEqual(identity(remote, record.id, record.version), record), '旧版托管依据不符')
@@ -131,9 +131,8 @@ async function reconcile(store, receipt, checked) {
       for (const record of candidates) {
         pending = record.tag
         await confirm()
-        // The store must atomically fence the old object, journal, market and
-        // current releases. Require proof covering the dedicated tag and all retained references.
-        assert.equal(await store.removeManagedReleaseAndTagIfUnchanged(repo, record, structuredClone(guard)), true,
+        // Revalidate the batch between independent Release and tag operations.
+        assert.equal(await store.removeManagedReleaseAndTagIfUnchanged(repo, record, structuredClone(guard), confirm), true,
           '无法确认清理结果')
         cleanup.removed.push(pending)
         pending = null

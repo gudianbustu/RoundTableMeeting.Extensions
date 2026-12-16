@@ -81,7 +81,6 @@ function fixture() {
   const created = new Set()
   const journal = new Map()
   const tags = new Set(['v2.2'])
-  const protectedTags = new Set()
   function guardCurrent(owner, guard) {
     assert.equal(owner, repo)
     assert.equal(state.head, guard.head)
@@ -97,7 +96,7 @@ function fixture() {
     assert.deepEqual(proof(remote, record.id, record.version), record)
   }
   return {
-    state, releases, journal, tags, protectedTags, writes: 0, uploads: 0, deletes: 0,
+    state, releases, journal, tags, writes: 0, uploads: 0, deletes: 0,
     serial(owner, fn) {
       assert.equal(owner, repo)
       const next = tail.then(fn)
@@ -143,14 +142,16 @@ function fixture() {
       guardCurrent(owner, guard)
       for (const latest of guard.latest)
         if (created.has(latest.releaseId)) journal.set(latest.releaseId, structuredClone(latest))
-      return structuredClone([...journal.values()])
+      return structuredClone([...journal.values()].filter(({ tag }) => {
+        const remote = releases.get(tag)
+        return remote?.repo === owner && remote.draft === false && remote.prerelease === false
+      }))
     },
     removeManagedReleaseAndTagIfUnchanged(owner, record, guard) {
       guardCurrent(owner, guard)
       assert.deepEqual(journal.get(record.releaseId), record)
       match(record)
       assert(!JSON.parse(state.index).plugins.some(p => p.release === record.tag))
-      if (protectedTags.has(record.tag)) return false
       assert.equal(record.tag, record.id + '-v' + record.version)
       assert(tags.delete(record.tag))
       releases.delete(record.tag)
@@ -374,7 +375,7 @@ test('写入后必须回读精确目录、提交及整批新版实际附件，�
     (_, remote) => { remote.releaseId = 'replaced' }
   ]) {
     const store = fixture()
-    const old = store.seed('gomoku', '0.0.1')
+    const old = store.seed('gomoku', '0.0.2')
     const swap = store.compareAndSwap
     store.compareAndSwap = function (...args) {
       const result = swap.apply(this, args)
@@ -428,7 +429,7 @@ test('托管凭据不符或最终条件操作发生并发变化时保留旧版',
     store => { store.releases.get('moonharbor-v' + version).assets.clear() }
   ]) {
     const store = fixture()
-    const old = store.seed('gomoku', '0.0.1')
+    const old = store.seed('gomoku', '0.0.2')
     const remove = store.removeManagedReleaseAndTagIfUnchanged
     store.removeManagedReleaseAndTagIfUnchanged = function (...args) {
       mutate(this, old)
@@ -441,19 +442,19 @@ test('托管凭据不符或最终条件操作发生并发变化时保留旧版',
     assert(store.releases.has(old.tag))
   }
   const stale = fixture()
-  const item = stale.seed('gomoku', '0.0.1')
+  const item = stale.seed('gomoku', '0.0.2')
   item.source = 'other'
   assert.match((await run(stale)).cleanup.failed.message, /托管依据不符/)
   assert.equal(stale.deletes, 0)
 })
 
-test('缓存或回退引用保护托管发行和标签', async () => {
+test('旧缓存和回退快照不保护已无当前引用的托管发行', async () => {
   const store = fixture()
   const old = store.seed('gomoku', '1.0.0')
-  store.protectedTags.add(old.tag)
+  const snapshot = structuredClone(old)
   const result = await run(store)
-  assert.equal(result.cleanup.failed.tag, old.tag)
-  assert(store.tags.has(old.tag) && store.releases.has(old.tag))
+  assert.deepEqual(result.cleanup, { removed: [snapshot.tag], failed: null })
+  assert(!store.tags.has(old.tag) && !store.releases.has(old.tag))
 })
 
 test('即使其他插件引用了目标旧版也禁止清理，不接受错误仓库、同版或较高版本', () => {
